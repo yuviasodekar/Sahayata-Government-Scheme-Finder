@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Situation-Based Government Scheme Finder</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#2563eb', // Blue-600
+                        primaryHover: '#1d4ed8', // Blue-700
+                        success: '#16a34a', // Green-600
+                        warning: '#f59e0b', // Amber-500
+                        danger: '#dc2626', // Red-600
+                        dark: '#1e293b', // Slate-800
+                    }
+                }
+            }
+        }
+    </script>
+
+</head>
+<body class="text-slate-800 antialiased overflow-hidden h-screen flex flex-col">
+
+    <div id="login-view" class="flex-1 flex flex-col items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 px-6 h-full absolute inset-0 z-50 transition-opacity duration-500">
+        <div class="max-w-md w-full bg-white rounded-3xl shadow-xl p-8 text-center slide-up">
+            <div class="w-20 h-20 bg-primary text-white rounded-full flex items-center justify-center text-4xl mx-auto mb-6 shadow-lg shadow-blue-200">
+                <i class="fa-solid fa-hands-holding-circle"></i>
+            </div>
+            <h1 class="text-2xl font-bold text-dark mb-2" data-i18n="appTitle">Sahayata Setu</h1>
+            <p class="text-slate-500 mb-8" data-i18n="appDesc">Your Smart Assistant for Government Schemes</p>
+
+            <div class="mb-6 text-left">
+                <label for="language-select" class="block text-sm font-medium text-slate-700 mb-2" data-i18n="selectLanguage">Select Language / भाषा चुनें</label>
+                <div class="relative">
+                    <select id="language-select" class="w-full appearance-none bg-slate-50 border border-slate-300 text-slate-700 py-3 px-4 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                        <option value="en">English</option>
+                        <option value="hi">Hindi (हिंदी)</option>
+                        <option value="mr">Marathi (मराठी)</option>
+                        <option value="ta">Tamil (தமிழ்)</option>
+                        <option value="te">Telugu (తెలుగు)</option>
+                        <option value="bn">Bengali (বাংলা)</option>
+                        <option value="kn">Kannada (ಕನ್ನಡ)</option>
+                        <option value="gu">Gujarati (ગુજરાતી)</option>
+                        <option value="pa">Punjabi (ਪੰਜਾਬੀ)</option>
+                        <option value="ml">Malayalam (മലയാളം)</option>
+                    </select>
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-500">
+                        <i class="fa-solid fa-chevron-down text-sm"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="mb-4 text-left">
+                <label class="block text-sm font-medium text-slate-700 mb-2">
+                    Username
+                </label>
+
+                <input
+                    type="text"
+                    id="account-username"
+                    placeholder="Enter username"
+                    autocomplete="username"
+                    class="w-full border border-slate-300 rounded-xl p-3"
+                >
+            </div>
+
+            <div class="mb-4 text-left">
+                <label class="block text-sm font-medium text-slate-700 mb-2">
+                    Password
+                </label>
+
+                <input
+                    type="password"
+                    id="account-password"
+                    placeholder="Enter password"
+                    autocomplete="current-password"
+                    class="w-full border border-slate-300 rounded-xl p-3"
+                >
+            </div>
+            <button onclick="login()" class="w-full bg-primary hover:bg-primaryHover text-white font-semibold py-3 px-4 rounded-xl transition duration-200 shadow-md shadow-blue-200 mb-4 flex items-center justify-center gap-2">
+                <i class="fa-solid fa-arrow-right-to-bracket"></i> <span data-i18n="loginBtn">Login</span>
+            </button>
+            <button
+                onclick="registerUser()"
+                class="w-full bg-indigo-100 text-indigo-700 font-semibold py-3 px-4 rounded-xl mb-4">
+                Create New Account
+            </button>
+            <button onclick="continueAsGuest()" class="w-full bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-semibold py-3 px-4 rounded-xl transition duration-200 flex items-center justify-center gap-2">
+                <i class="fa-regular fa-user"></i> <span data-i18n="guestBtn">Continue as Guest</span>
+            </button>
+            <button onclick="showAdminLogin()" class="w-full mt-3 bg-slate-800 hover:bg-slate-900 text-white font-semibold py-3 px-4 rounded-xl transition duration-200 flex items-center justify-center gap-2">
+                <i class="fa-solid fa-user-shield"></i><span data-i18n="adminBtn">Admin Login</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="main-app" class="hidden flex-1 flex flex-col h-full bg-slate-50 relative">
+        
+        <header class="bg-white shadow-sm border-b border-slate-200 px-4 py-3 flex justify-between items-center sticky top-0 z-30">
+            <div class="flex items-center gap-2 text-primary font-bold text-xl">
+                <i class="fa-solid fa-hands-holding-circle"></i>
+                <span data-i18n="appTitle">Sahayata Setu</span>
+            </div>
+            <div class="flex items-center gap-4 text-slate-600">
+                <button onclick="toggleModal('notifications-modal')" class="relative p-2 hover:bg-slate-100 rounded-full transition">
+                    <i class="fa-regular fa-bell text-xl"></i>
+                    <span class="absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 border-2 border-white rounded-full"></span>
+                </button>
+                <button onclick="toggleModal('profile-modal')" class="w-9 h-9 bg-indigo-100 text-primary rounded-full flex items-center justify-center font-bold border border-indigo-200">
+                    <i class="fa-regular fa-user"></i>
+                </button>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto no-scrollbar pb-20 relative" id="content-area">
+            <div id="tab-home" class="p-4 space-y-6 fade-in block">
+                
+                <div class="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
+                    <div class="absolute -right-4 -top-4 opacity-20 text-8xl">
+                        <i class="fa-solid fa-file-invoice"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold mb-2 relative z-10" data-i18n="findBenefits">Find Your Benefits</h2>
+                    <p class="text-blue-100 text-sm mb-5 relative z-10 w-4/5" data-i18n="fillProfileDesc">Fill out a simple profile to discover government schemes you are eligible for.</p>
+                    <button onclick="openProfileForm()" class="bg-white text-primary font-semibold py-2.5 px-5 rounded-xl shadow-md hover:bg-blue-50 transition relative z-10 flex items-center gap-2">
+                        <span data-i18n="getStartedBtn">Get Started</span> <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+
+                <div id="eligible-schemes-section" class="hidden">
+                    <div class="flex justify-between items-end mb-3">
+                        <h3 class="font-bold text-lg text-dark" data-i18n="eligibleSchemes">Eligible Schemes</h3>
+                        <span class="text-sm text-primary font-medium bg-blue-100 px-2 py-1 rounded-lg" id="eligible-count">0 Found</span>
+                    </div>
+                    <div id="schemes-container" class="space-y-4">
+                        </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                    <div class="flex items-center gap-2 mb-3">
+                        <div class="bg-purple-100 p-2 rounded-lg text-purple-600">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        </div>
+                        <h3 class="font-bold text-lg text-dark" data-i18n="lifeEventTitle">
+                            Situation-Based Scheme Finder
+                        </h3>
+                    </div>
+                    <p class="text-sm text-slate-500 mb-4" data-i18n="lifeEventDesc">
+                        Select your current situation to find additional government schemes
+                        that match your personal profile and specific needs.
+                    </p>
+                    
+                    <select id="ai-input"
+                        class="w-full border border-slate-300 rounded-xl p-3 text-sm mb-3">
+                        <option value="">Select your situation</option>
+                        <option value="Need House">I need a house</option>
+                        <option value="Medical Emergency">Medical Emergency</option>
+                        <option value="Education">Education</option>
+                        <option value="Job Loss">Job Loss</option>
+                        <option value="Farmer">Farmer / Crop Problems</option>
+                        <option value="Disability">Disability Assistance</option>
+                        <option value="Retirement">Retirement</option>
+                        <option value="Skill Development">Skill Development</option>
+                        <option value="Women Empowerment">Women Empowerment</option>
+                    </select>
+                    
+                    <button onclick="analyzeLifeEvent()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-medium py-2.5 rounded-xl transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-magnifying-glass"></i> <span data-i18n="findAssistanceBtn">Find Assistance</span>
+                    </button>
+
+                    <div id="ai-results" class="mt-4 hidden border-t border-slate-100 pt-4">
+                        </div>
+                </div>
+
+                <div id="analytics-section" class="hidden">
+                    <div class="bg-white rounded-2xl p-5 border shadow-sm">
+                        <h3 class="font-bold text-lg mb-4">
+                            Your Benefit Analytics
+                        </h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div class="bg-blue-50 rounded-xl p-4">
+                                <p class="text-sm text-slate-500">
+                                    Eligible
+                                </p>
+                                <p id="eligible-count-real"
+                                class="text-2xl font-bold">
+                                    0
+                                </p>
+                            </div>
+                            <div class="bg-purple-50 rounded-xl p-4">
+                                <p class="text-sm text-slate-500">
+                                    Applied
+                                </p>
+                                <p id="applied-count"
+                                class="text-2xl font-bold">
+                                    0
+                                </p>
+                            </div>
+                            <div class="bg-green-50 rounded-xl p-4">
+                                <p class="text-sm text-slate-500">
+                                    Approved
+                                </p>
+                                <p id="approved-count"
+                                class="text-2xl font-bold">
+                                    0
+                                </p>
+                            </div>
+                            <div class="bg-yellow-50 rounded-xl p-4">
+                                <p class="text-sm text-slate-500">
+                                    Pending
+                                </p>
+                                <p id="pending-count"
+                                class="text-2xl font-bold">
+                                    0
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-status" class="p-4 space-y-4 fade-in hidden">
+                <h2 class="text-xl font-bold text-dark mb-4" data-i18n="appStatusTitle">Application Status</h2>
+                
+                <div class="flex gap-2 mb-4 overflow-x-auto no-scrollbar pb-1">
+                    <button id="filter-all"
+                        onclick="filterApplications('All')"
+                        class="bg-dark text-white px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap">
+                        <span data-i18n="all">All</span> (0)
+                    </button>
+
+                    <button id="filter-pending"
+                        onclick="filterApplications('Pending')"
+                        class="bg-white border border-slate-200 text-slate-600 px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap">
+                        <span data-i18n="pending">Pending</span> (0)
+                    </button>
+
+                    <button id="filter-approved"
+                        onclick="filterApplications('Approved')"
+                        class="bg-white border border-slate-200 text-slate-600 px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap">
+                        <span data-i18n="approved">Approved</span> (0)
+                    </button>
+
+                    <button id="filter-rejected"
+                        onclick="filterApplications('Rejected')"
+                        class="bg-white border border-slate-200 text-slate-600 px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap">
+                        <span data-i18n="rejected">Rejected</span> (0)
+                    </button>
+                </div>
+
+                <div class="space-y-3" id="applications-list"></div>
+            </div>
+
+            
+            <div id="tab-settings" class="p-4 space-y-6 fade-in hidden">
+
+                <h2 class="text-xl font-bold text-dark mb-2"
+                    data-i18n="settingsTitle">Settings</h2>
+
+                <!-- ACCOUNT SETTINGS -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+
+                    <ul class="divide-y divide-slate-100">
+
+                        <li onclick="openProfileForm()"
+                            class="p-4 flex justify-between items-center hover:bg-slate-50 cursor-pointer transition">
+
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-full bg-blue-100 text-primary flex items-center justify-center">
+                                    <i class="fa-regular fa-user"></i>
+                                </div>
+
+                                <div>
+                                    <p class="text-sm font-semibold text-dark" data-i18n="profileInformation">Profile Information</p>
+                                    <p class="text-xs text-slate-500" data-i18n="updateDetails">Update your details</p>
+                                </div>
+                            </div>
+
+                            <i class="fa-solid fa-chevron-right text-slate-400 text-sm"></i>
+                        </li>
+
+                        <li onclick="openLanguageSettings()"
+                            class="p-4 flex justify-between items-center hover:bg-slate-50 cursor-pointer transition">
+
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-full bg-green-100 text-success flex items-center justify-center">
+                                    <i class="fa-solid fa-language"></i>
+                                </div>
+
+                                <div>
+                                    <p class="text-sm font-semibold text-dark" data-i18n="language">Language</p>
+                                    <p class="text-xs text-slate-500" id="current-language">English</p>
+                                </div>
+                            </div>
+
+                            <i class="fa-solid fa-chevron-right text-slate-400 text-sm"></i>
+                        </li>
+
+                        <li onclick="toggleModal('notifications-modal'); loadNotifications();"
+                            class="p-4 flex justify-between items-center hover:bg-slate-50 cursor-pointer transition">
+
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-full bg-amber-100 text-warning flex items-center justify-center">
+                                    <i class="fa-regular fa-bell"></i>
+                                </div>
+
+                                <div>
+                                    <p class="text-sm font-semibold text-dark" data-i18n="notifications">Notifications</p>
+                                    <p class="text-xs text-slate-500" data-i18n="manageAlerts">Manage and view alerts</p>
+                                </div>
+                            </div>
+
+                            <i class="fa-solid fa-chevron-right text-slate-400 text-sm"></i>
+                        </li>
+
+                    </ul>
+                </div>
+
+                <!-- GENERAL SETTINGS -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+
+                    <ul class="divide-y divide-slate-100">
+
+                        <li onclick="showHelpSupport()"
+                            class="p-4 flex items-center gap-3 hover:bg-slate-50 cursor-pointer">
+
+                            <i class="fa-regular fa-circle-question text-slate-500 w-8"></i>
+                            <span class="text-sm font-medium" data-i18n="helpSupport">Help & Support</span>
+                        </li>
+
+                        <li onclick="showPrivacyPolicy()"
+                            class="p-4 flex items-center gap-3 hover:bg-slate-50 cursor-pointer">
+
+                            <i class="fa-solid fa-shield-halved text-slate-500 w-8"></i>
+                            <span class="text-sm font-medium" data-i18n="privacyPolicy">Privacy Policy</span>
+
+                        </li>
+
+                        <li onclick="showAboutApp()"
+                            class="p-4 flex items-center gap-3 hover:bg-slate-50 cursor-pointer">
+
+                            <i class="fa-solid fa-circle-info text-slate-500 w-8"></i>
+                            <span class="text-sm font-medium" data-i18n="aboutApplication">About Application</span>
+                        </li>
+
+                    </ul>
+                </div>
+
+                <button onclick="logout()"
+                    class="w-full bg-red-50 text-danger border border-red-200 font-semibold py-3 px-4 rounded-xl">
+
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    <span data-i18n="logoutBtn">Logout</span>
+
+                </button>
+
+            </div>
+
+            <div id="language-modal"
+                class="hidden fixed inset-0 bg-slate-900/60 z-[100] flex items-center justify-center p-4">
+
+                <div class="bg-white rounded-2xl p-6 w-full max-w-sm">
+
+                    <div class="flex justify-between items-center mb-5">
+
+                        <h2 class="font-bold text-lg">Change Language</h2>
+
+                        <button onclick="toggleModal('language-modal')">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+
+                    </div>
+
+                    <label class="block text-sm font-medium mb-2">
+                        Select your preferred language
+                    </label>
+
+                    <select id="settings-language-select"
+                        class="w-full border rounded-xl p-3 mb-5">
+
+                        <option value="en">English</option>
+                        <option value="hi">Hindi</option>
+                        <option value="mr">Marathi</option>
+                        <option value="ta">Tamil</option>
+                        <option value="te">Telugu</option>
+                        <option value="bn">Bengali</option>
+                        <option value="kn">Kannada</option>
+                        <option value="gu">Gujarati</option>
+                        <option value="pa">Punjabi</option>
+                        <option value="ml">Malayalam</option>
+
+                    </select>
+
+                    <button onclick="saveSettingsLanguage()"
+                        class="w-full bg-blue-600 text-white py-3 rounded-xl font-semibold">
+
+                        Save Language
+
+                    </button>
+
+                </div>
+            </div>
+
+        </main>
+
+        <nav class="bg-white border-t border-slate-200 fixed bottom-0 w-full z-40 pb-safe">
+            <div class="flex justify-around items-center h-16">
+                <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center justify-center w-full h-full text-primary transition">
+                    <i class="fa-solid fa-house text-xl mb-1"></i>
+                    <span class="text-[10px] font-semibold" data-i18n="navHome">Home</span>
+                </button>
+                <button onclick="switchTab('status')" id="nav-status" class="flex flex-col items-center justify-center w-full h-full text-slate-400 hover:text-primary transition">
+                    <i class="fa-solid fa-clipboard-list text-xl mb-1"></i>
+                    <span class="text-[10px] font-medium" data-i18n="navStatus">Status</span>
+                </button>
+                <button onclick="switchTab('settings')" id="nav-settings" class="flex flex-col items-center justify-center w-full h-full text-slate-400 hover:text-primary transition">
+                    <i class="fa-solid fa-gear text-xl mb-1"></i>
+                    <span class="text-[10px] font-medium" data-i18n="navSettings">Settings</span>
+                </button>
+            </div>
+        </nav>
+
+        <div id="profile-form-modal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-end sm:items-center justify-center">
+            <div class="bg-white w-full sm:max-w-md sm:rounded-2xl rounded-t-3xl h-[85vh] sm:h-auto max-h-[90vh] flex flex-col slide-up shadow-2xl">
+                <div class="flex justify-between items-center p-4 border-b border-slate-100">
+                    <h3 class="font-bold text-lg text-dark" data-i18n="profileDetails">Profile Details</h3>
+                    <button onclick="closeProfileForm()" class="w-8 h-8 bg-slate-100 rounded-full text-slate-500 hover:bg-slate-200 flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div class="flex-1 overflow-y-auto p-5 no-scrollbar">
+                    <form id="user-profile-form" class="space-y-4" onsubmit="submitProfileForm(event)">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1" data-i18n="fullName">Full Name</label>
+                            <input type="text" name="name" required class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary focus:border-transparent">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 mb-1" data-i18n="age">Age</label>
+                                <input type="number"  name="age" required class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 mb-1" data-i18n="gender">Gender</label>
+                                <select id="gender" name="gender" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary focus:border-transparent bg-white">
+                                    <option>Male</option><option>Female</option><option>Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1" data-i18n="casteCategory">Caste Category</label>
+                            <select name="caste" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary focus:border-transparent bg-white">
+                                <option>General</option><option>OBC</option><option>SC</option><option>ST</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1" data-i18n="occupation">Occupation</label>
+                            <select id="occupation" name="occupation" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary focus:border-transparent bg-white">
+                                <option>Farmer</option><option>Student</option><option>Unemployed</option><option>Employee</option><option>Business</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1" data-i18n="Disability">Disability</label>
+                            <select id="disability" name="disability" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary focus:border-transparent bg-white">
+                                <option>No</option><option>Yes</option>
+                            </select>
+                        </div>
+                        <div id="widow-container" style="display: none;">
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">
+                                Widow
+                            </label>
+                            <select id="widow" name="widow"
+                                class="w-full border border-slate-300 rounded-lg p-2.5 text-sm bg-white">
+                                <option value="No">No</option>
+                                <option value="Yes">Yes</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1" data-i18n="annualIncome">Annual Income (₹)</label>
+                            <input type="number" name="income" required class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1" data-i18n="state">State / Location</label>
+                            <input type="text" name="state" required placeholder="e.g. Maharashtra" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary focus:border-transparent">
+                        </div>
+                        <button type="submit" class="w-full bg-primary hover:bg-primaryHover text-white font-semibold py-3 rounded-xl mt-4 transition shadow-md" data-i18n="analyzeEligibility">
+                            Analyze Eligibility
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div id="notifications-modal"
+            class="hidden fixed inset-0 bg-slate-900/40 z-50 flex justify-end sm:p-4">
+            <div class="bg-white w-full sm:w-96 h-full sm:max-h-[80vh]
+                        sm:rounded-2xl shadow-2xl flex flex-col">
+                <div class="flex justify-between items-center p-4 border-b">
+                    <h3 class="font-bold text-lg" data-i18n="notifications">Notifications</h3>
+                    <button onclick="toggleModal('notifications-modal')">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div id="notificationList"
+                    class="flex-1 overflow-y-auto p-4 space-y-3">
+                    <span data-i18n="noNotifications">No notifications yet.</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="profile-modal" class="hidden fixed inset-0 bg-slate-900/40 z-[55] flex items-start justify-end sm:p-4">
+            <div class="bg-white w-full sm:w-80 mt-[60px] sm:mt-16 sm:mr-4 h-auto rounded-b-2xl sm:rounded-2xl shadow-2xl flex flex-col slide-up sm:animate-none">
+                <div class="p-4 border-b border-slate-100 flex items-center gap-3">
+                    <div class="w-12 h-12 bg-indigo-100 text-primary rounded-full flex items-center justify-center font-bold text-xl">
+                        <i class="fa-regular fa-user"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-dark">User Profile</h3>
+                        <p class="text-xs text-slate-500">Update details for better matching</p>
+                    </div>
+                </div>
+                <div class="p-2">
+                    <button onclick="switchTab('settings'); toggleModal('profile-modal')" class="w-full text-left px-4 py-3 hover:bg-slate-50 rounded-xl text-sm font-medium text-slate-700 flex items-center gap-3 transition">
+                        <i class="fa-solid fa-gear text-slate-400 w-5"></i> <span data-i18n="settingsTitle">Open Settings</span>
+                    </button>
+                    <button onclick="openProfileForm(); toggleModal('profile-modal')" class="w-full text-left px-4 py-3 hover:bg-slate-50 rounded-xl text-sm font-medium text-slate-700 flex items-center gap-3 transition">
+                        <i class="fa-regular fa-file-lines text-slate-400 w-5"></i> <span data-i18n="updateDetails">Edit Details</span>
+                    </button>
+                    <button onclick="logout(); toggleModal('profile-modal')" class="w-full text-left px-4 py-3 hover:bg-red-50 rounded-xl text-sm font-medium text-danger flex items-center gap-3 transition mt-1">
+                        <i class="fa-solid fa-arrow-right-from-bracket text-red-400 w-5"></i> <span data-i18n="logoutBtn">Logout</span>
+                    </button>
+                </div>
+                <div class="p-4 border-t border-slate-100 text-center">
+                    <button onclick="toggleModal('profile-modal')" class="text-sm font-semibold text-slate-500 w-full p-2 hover:bg-slate-50 rounded-lg transition">Close</button>
+                </div>
+            </div>
+        </div>
+        <!-- SCHEME APPLICATION FORM -->
+
+        <div id="application-form-modal"
+            class="hidden fixed inset-0 bg-slate-900/70 z-[100] flex items-center justify-center p-3">
+
+            <div class="bg-white w-full max-w-lg max-h-[90vh] rounded-2xl shadow-xl flex flex-col">
+
+                <!-- Header -->
+                <div class="p-4 border-b flex justify-between items-center">
+
+                    <div>
+                        <h2 class="font-bold text-xl text-slate-800">
+                            Scheme Application Form
+                        </h2>
+
+                        <p class="text-sm text-slate-500">
+                            Fill your details and upload documents.
+                        </p>
+                    </div>
+
+                    <button type="button"
+                            onclick="closeApplicationForm()"
+                            class="text-xl text-slate-500">
+                        &times;
+                    </button>
+
+                </div>
+
+                <!-- Form -->
+                <div class="overflow-y-auto p-5">
+
+                    <form id="scheme-application-form"
+                        onsubmit="submitSchemeApplication(event)"
+                        class="space-y-4">
+
+                        <input type="hidden" name="scheme_id" id="application-scheme-id">
+
+                        <input type="hidden" name="scheme_name" id="application-scheme-name">
+
+                        <input type="hidden" name="user_name" id="application-user-name">
+
+                        <div>
+                            <label class="block text-sm font-semibold mb-1">
+                                Full Name *
+                            </label>
+
+                            <input type="text"
+                                name="full_name"
+                                id="application-full-name"
+                                required
+                                class="w-full border rounded-lg p-3">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+
+                            <div>
+                                <label class="block text-sm font-semibold mb-1">
+                                    Age *
+                                </label>
+
+                                <input type="number"
+                                    name="age"
+                                    id="application-age"
+                                    min="1"
+                                    max="120"
+                                    required
+                                    class="w-full border rounded-lg p-3">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold mb-1">
+                                    Gender *
+                                </label>
+
+                                <select name="gender"
+                                        id="application-gender"
+                                        required
+                                        onchange="toggleWidowField()"
+                                        class="w-full border rounded-lg p-3">
+
+                                    <option value="">Select</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+
+                                </select>
+                            </div>
+
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold mb-1">
+                                Address *
+                            </label>
+
+                            <textarea name="address"
+                                    id="application-address"
+                                    required
+                                    rows="2"
+                                    class="w-full border rounded-lg p-3"
+                                    placeholder="Enter your complete address"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold mb-1">
+                                Occupation *
+                            </label>
+
+                            <input type="text"
+                                name="occupation"
+                                id="application-occupation"
+                                required
+                                class="w-full border rounded-lg p-3">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+
+                            <div>
+                                <label class="block text-sm font-semibold mb-1">
+                                    Annual Income *
+                                </label>
+
+                                <input type="number"
+                                    name="income"
+                                    id="application-income"
+                                    min="0"
+                                    required
+                                    class="w-full border rounded-lg p-3">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold mb-1">
+                                    State *
+                                </label>
+
+                                <input type="text"
+                                    name="state"
+                                    id="application-state"
+                                    required
+                                    class="w-full border rounded-lg p-3">
+                            </div>
+
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold mb-1">
+                                Caste Category
+                            </label>
+
+                            <select name="caste"
+                                    id="application-caste"
+                                    class="w-full border rounded-lg p-3">
+
+                                <option value="">Select</option>
+                                <option>General</option>
+                                <option>OBC</option>
+                                <option>SC</option>
+                                <option>ST</option>
+
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold mb-1">
+                                Disability
+                            </label>
+
+                            <select name="disability"
+                                    id="application-disability"
+                                    class="w-full border rounded-lg p-3">
+
+                                <option value="No">No</option>
+                                <option value="Yes">Yes</option>
+
+                            </select>
+                        </div>
+
+                        <!-- Widow Status - Only for Female -->
+
+                        <div id="widow-field" class="hidden">
+
+                            <label class="block text-sm font-semibold mb-1">
+                                Widow Status
+                            </label>
+
+                            <select name="widow"
+                                    id="application-widow"
+                                    class="w-full border rounded-lg p-3">
+
+                                <option value="No">No</option>
+                                <option value="Yes">Yes</option>
+
+                            </select>
+
+                        </div>
+                        <hr>
+
+                        <!-- Required Documents -->
+                        <div>
+                            <h3 class="font-bold text-lg mb-2">
+                                Required Documents
+                            </h3>
+
+                            <p class="text-xs text-slate-500 mb-3">
+                                Upload all documents required for this scheme.
+                                Accepted formats: PDF, JPG, JPEG and PNG.
+                            </p>
+
+                            <div id="application-documents"
+                                class="space-y-4">
+
+                            </div>
+                        </div>
+
+                        <div class="bg-blue-50 p-3 rounded-lg text-sm text-blue-800">
+                            Please check all information before submitting.
+                            Your application will be sent to the administrator
+                            for review.
+                        </div>
+
+                        <button type="submit"
+                                id="submit-application-button"
+                                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl">
+
+                            Submit Application
+
+                        </button>
+
+                        <button type="button"
+                                onclick="closeApplicationForm()"
+                                class="w-full bg-slate-100 text-slate-700 py-3 rounded-xl">
+
+                            Cancel
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+        <div id="toast-container" class="fixed top-16 right-4 z-[60] flex flex-col gap-2"></div>
+
+        <div id="tab-admin" class="hidden p-6">
+            <h1 class="text-2xl font-bold mb-4">Admin Dashboard</h1>
+            <div id="adminApplications">
+                </div>
+        </div>
+    </div>
+    <div id="admin-login-modal" class="hidden fixed inset-0 bg-black/70 z-[100] flex items-center justify-center">
+        <div class="bg-white p-6 rounded-2xl w-96">
+            <h2 class="text-xl font-bold mb-4">Admin Login</h2>
+            <input type="text" id="adminUser" placeholder="Username" class="w-full border p-3 rounded mb-3">
+            <input type="password" id="adminPass" placeholder="Password" class="w-full border p-3 rounded mb-4">
+                
+            <button onclick="adminLogin()" class="w-full bg-blue-600 text-white py-2 rounded">Login</button>
+            <button onclick="closeAdminLogin()" class="w-full mt-2 bg-gray-200 py-2 rounded">Cancel</button>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sahayata AI | Admin Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="admin.css">
+</head>
+<div class="modal" id="notificationModal">
+    <div class="modal-content">
+        <h3>Notifications</h3>
+
+        <div id="notificationList">
+            No Notifications
+        </div>
+
+        <button class="btn" onclick="closeNotificationModal()">
+            Close
+        </button>
+    </div>
+</div>
+<body>
+    <aside>
+        <div class="logo-box">
+            <i class="fa-solid fa-hands-holding-circle"></i>
+            <div>
+                <strong>Sahayata AI</strong>
+                <br>
+                <small>Admin Panel</small>
+            </div>
+        </div>
+
+        <div class="nav-link active" onclick="showPage('dashboard', this)">
+            <i class="fa-solid fa-chart-line"></i>
+            Dashboard
+        </div>
+
+        <div class="nav-link" onclick="showPage('applications', this)">
+            <i class="fa-solid fa-file-lines"></i>
+            Applications
+        </div>
+
+        <div class="nav-link" onclick="showPage('pending', this)">
+            <i class="fa-solid fa-hourglass-half"></i>
+            Pending Schemes
+        </div>
+
+        <div class="nav-link" onclick="showPage('approved', this)">
+            <i class="fa-solid fa-circle-check"></i>
+            Approved Schemes
+        </div>
+
+        <div class="nav-link" onclick="showPage('add', this)">
+            <i class="fa-solid fa-circle-plus"></i>
+            Add Scheme
+        </div>
+
+        <div class="nav-link" onclick="showPage('settings', this)">
+            <i class="fa-solid fa-gear"></i>
+            Settings
+        </div>
+
+        <div class="nav-link logout-btn" onclick="logout()">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            Logout
+        </div>
+
+    </aside>
+
+    <main>
+        <header>
+            <h2 id="page-title">Dashboard</h2>
+
+            <div class="header-right">
+
+                <div class="notification-box" onclick="showNotifications()">
+                    <i class="fa-solid fa-bell"></i>
+                    <span id="notification-count">0</span>
+                </div>
+
+                <input
+                    type="text"
+                    placeholder="Search schemes..."
+                >
+
+            </div>
+        </header>
+
+        <!-- Dashboard -->
+        <section id="dashboard" class="page-section">
+
+            <div class="card welcome">
+                <h3>Welcome Back, Admin</h3>
+                <p>Manage schemes, applications, and users efficiently</p>
+            </div>
+
+            <div class="stats-grid">
+
+                <div class="card">
+                    <h4>Total Schemes</h4>
+                    <p id="schemeCount">0</p>
+                </div>
+
+                <div class="card">
+                    <h4>Applications</h4>
+                    <p id="applicationCount">0</p>
+                </div>
+
+                <div class="card">
+                    <h4>Users</h4>
+                    <p id="userCount">0</p>
+                </div>
+
+                <div class="card">
+                    <h4>Pending</h4>
+                    <p id="pendingCount">0</p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Applications -->
+        <section id="applications" class="page-section">
+
+            <div class="card">
+                <h3>Applications</h3>
+                <table>
+                <thead>
+                <tr>
+                <th>User</th>
+                <th>Scheme</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Action</th>
+                </tr>
+                </thead>
+                <tbody id="adminApplications">
+                </tbody>
+                </table>
+            </div>
+        </section>
+        
+        <!-- Pending Schemes -->
+        <section id="pending" class="page-section">
+        <div class="card">
+        <h3>Pending Schemes</h3>
+        <table>
+        <thead>
+        <tr>
+        <th>Name</th>
+        <th>Category</th>
+        <th>Status</th>
+        <th>Action</th>
+        </tr>
+        </thead>
+        <tbody id="pendingSchemes">
+        </tbody>
+        </table>
+        </div>
+        </section>
+
+        <!-- Approved Schemes -->
+        <section id="approved" class="page-section">
+
+            <div class="card">
+                <h3>Approved Schemes</h3>
+                <table>
+                <thead>
+                <tr>
+                <th>Scheme</th>
+                <th>User</th>
+                <th>Status</th>
+                </tr>
+                </thead>
+                <tbody id="approvedSchemes">
+                </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Add Scheme -->
+        <section id="add" class="page-section">
+            <form onsubmit="addScheme(event)">
+                <h3>Basic Information</h3>
+
+                <div class="form-grid">
+
+                    <input id="name" placeholder="Scheme Name">
+                    <input id="state" placeholder="State">
+                    <input id="category" placeholder="Category">
+                    <textarea id="desc" placeholder="Description"></textarea>
+
+                </div>
+
+                <h3>Eligibility Criteria</h3>
+                <div class="form-grid">
+
+                    <input id="type" placeholder="Scheme Type">
+                    <input id="minAge" placeholder="Min Age">
+                    <input id="maxAge" placeholder="Max Age">
+                    <input id="gender" placeholder="Gender">
+                    <input id="income" placeholder="Income Limit">
+                    <input id="student" placeholder="Student (yes/no)">
+                    <input id="farmer" placeholder="Farmer (yes/no)">
+                    <input id="disability" placeholder="Disability (yes/no)">
+                    <input id="widow" placeholder="Widow (yes/no)">
+                    <input id="caste" placeholder="Caste Category">
+
+                </div>
+
+                <h3>Benefits & Documents</h3>
+                <div class="form-grid">
+
+                    <input
+                        id="benefitAmount"
+                        type="number"
+                        placeholder="Benefit Amount"
+                    >
+                    <input id="documents" placeholder="Required Documents">
+                    <input id="lastDate" placeholder="Last Date">
+                    <input id="applyLink" placeholder="Apply Link">
+
+                </div>
+
+                <button class="btn">
+                    Save Scheme
+                </button>
+
+            </form>
+
+        </section>
+
+        <!-- Settings -->
+
+        <section id="settings" class="page-section">
+            <div class="settings-grid">
+                <div class="card">
+
+                    <h3>Profile Settings</h3>
+                    <input placeholder="Admin Name">
+                    <input placeholder="Email">
+                    <input placeholder="Phone">
+
+                    <button class="btn">
+                        Update Profile
+                    </button>
+
+                </div>
+
+                <div class="card">
+                    <h3>System Settings</h3>
+                    <input placeholder="Rows per page">
+                    <input placeholder="Theme">
+                    <button class="btn">
+                        Save Settings
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <div class="modal" id="modal">
+        <div class="modal-content" style="width:90%; max-width:750px; max-height:85vh; overflow-y:auto;">
+
+            <h3>Applicant Details</h3>
+
+            <div id="applicationDetails">
+                Loading applicant details...
+            </div>
+
+            <button class="btn" onclick="closeModal()">
+                Close
+            </button>
+
+        </div>
+    </div>
+    <script src="admin.js"></script>
+</body>
+</html>
